@@ -5,7 +5,6 @@
 #                         Corporation.  All rights reserved.
 # Copyright (c) 2006-2016 Cisco Systems, Inc.  All rights reserved.
 #
-
 #
 # External script parameters
 # The following parameters could be used to affect script behaviour.
@@ -64,14 +63,14 @@
 # -h
 #    Prints script usage information.
 #
-
 #
 # General config vars
 # The following vars can be set from outside and will affect script behave:
 # prefix,rpmbuild_options,configure_options,build_srpm,build_single,build_multiple,rpmtopdir
 #
 specfile="openmpi.spec"
-prefix=${prefix:-"/opt/openmpi"}
+prefix=
+${prefix:-"/opt/openmpi"}
 rpmbuild_options=${rpmbuild_options:-"--define 'mflags -j4' --define '_source_filedigest_algorithm md5'  --define '_binary_filedigest_algorithm md5'"}
 configure_options=${configure_options:-""}
 unpack_spec=0
@@ -228,7 +227,7 @@ fi
 #
 
 first="`basename $tarball | cut -d- -f2`"
-version="`echo $first | sed -e 's/\.tar\.'$extension'//'`"
+version="`echo $first | sed -e 's/\.tar\.'$extension'//'`
 unset first
 echo "--> Found Open MPI version: $version"
 
@@ -253,7 +252,8 @@ echo "--> Found specfile: $specfile"
 #
 # try to find Libfabric lib subir
 #
-if test -n $libfabric_path; then
+
+if test -n "$libfabric_path"; then
     # does lib64 exist?
     if test -d $libfabric_path/lib64; then
         # yes, so I will use lib64 as include dir
@@ -320,7 +320,7 @@ echo "--> Found RPM top dir: $rpmtopdir"
 if test "$need_root" = "1" -a "`whoami`" != "root"; then
     echo "--> Trying to sudo: \"$0 $orig_param\""
     echo "------------------------------------------------------------"
-    sudo -u root sh -c "$0 $orig_param"
+    sudo -u root sh -c " $0 $orig_param"
     echo "------------------------------------------------------------"
     echo "--> sudo finished"
     exit 0
@@ -366,7 +366,6 @@ if test "$?" = "0"; then
 else
     rpm_cmd="rpm"
 fi
-
 
 #
 # from the specfile
@@ -423,7 +422,7 @@ if test "$build_single" = "yes"; then
         cmd="$cmd --define 'configure_options $configure_options'"
     fi
     cmd="$cmd $specdest"
-    echo "--> $cmd"
+echo "--> $cmd"
     eval $cmd
 
     if test $? != 0; then
@@ -445,7 +444,7 @@ if test "$build_multiple" = "yes"; then
         cmd="$cmd --define 'configure_options $configure_options'"
     fi
     cmd="$cmd $specdest"
-    echo "--> $cmd"
+echo "--> $cmd"
     eval $cmd
 
     if test $? != 0; then
